@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full bg-white">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>과제 마감 매니저 - Task Roulette</title>
+  <!-- Google Fonts: Inter (Satoshi/Geist alternative) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS v4 CDN -->
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <!-- Tailwind v4 Custom Theme Configuration -->
+  <style type="text/theme">
+    @theme {
+      --color-periwinkle-beam: #918df6;
+      --color-iris-dusk: #9580ff;
+      --color-lavender-mist: #dad9fc;
+      --color-midnight-ink: #181925;
+      --color-graphite-veil: #666666;
+      --color-ash: #999999;
+      --color-fog: #bbbcc3;
+      --color-bone: #e8e8e8;
+      --color-paper: #ffffff;
+      --color-mint-whisper: #def6e4;
+      --color-signal-green: #33c758;
+      --color-amber-spark: #ffa600;
+      --color-cobalt-pulse: #2c78fc;
+      --color-magenta-pop: #d6409f;
+      --color-ember: #ff3e00;
+      --color-chart-blue: #bed5fe;
+    }
+  </style>
+  <style>
+    /* Global Styles & Reset overrides */
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      color: #181925;
+      background-color: #ffffff;
+    }
+
+    /* OpenRunde Style Custom Tight Tracking Classes */
+    .text-caption {
+      font-size: 12px;
+      line-height: 1.5;
+      letter-spacing: -0.6px;
+    }
+    .text-body {
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: -0.38px;
+    }
+    .text-body-lg {
+      font-size: 16px;
+      line-height: 1.56;
+      letter-spacing: -0.4px;
+    }
+    .text-subheading {
+      font-size: 18px;
+      line-height: 1.33;
+      letter-spacing: -0.41px;
+    }
+    .text-heading-sm {
+      font-size: 20px;
+      line-height: 1.4;
+      letter-spacing: -0.4px;
+    }
+    .text-heading {
+      font-size: 24px;
+      line-height: 1.4;
+      letter-spacing: -0.43px;
+    }
+    .text-heading-lg {
+      font-size: 36px;
+      line-height: 1.17;
+      letter-spacing: -0.58px;
+    }
+    .text-heading-xl {
+      font-size: 48px;
+      line-height: 1.13;
+      letter-spacing: -0.62px;
+    }
+    .text-display {
+      font-size: 60px;
+      line-height: 1;
+      letter-spacing: -0.55px;
+    }
+
+    /* Shadows matching system elevation token */
+    .shadow-subtle {
+      box-shadow: rgba(0, 0, 0, 0.08) 0px 1px 1px 1px, rgba(0, 0, 0, 0.06) 0px 0px 0px 0.5px;
+    }
+    .shadow-subtle-2 {
+      box-shadow: rgba(0, 0, 0, 0.08) 0px 1px 1px 0px, rgba(0, 0, 0, 0.05) 0px 0px 0px 1px;
+    }
+    .shadow-subtle-3 {
+      box-shadow: rgba(0, 0, 0, 0.06) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 8px 16px 0px, rgba(0, 0, 0, 0.02) 0px 0px 0px 1px;
+    }
+
+    /* Tab display transition adjustments */
+    .tab-content {
+      display: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+    }
+    .tab-content.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* High Priority / Urgent Red Alert Border (Shadowless, elegant) */
+    .priority-danger-card {
+      border: 2px solid #d6409f; /* Magenta Pop */
+      background-color: #fdf2f8; /* Soft pink tint */
+    }
+
+    /* Dawn Gradient Atmospheric Wash behind Roulette */
+    .dawn-wash {
+      background: linear-gradient(135deg, rgba(44, 120, 252, 0.06) 0%, rgba(145, 141, 246, 0.06) 100%);
+      border: 1px solid rgba(145, 141, 246, 0.15);
+    }
+
+    /* Fallback styles for custom theme colors to guarantee visibility */
+    .bg-periwinkle-beam {
+      background-color: #918df6 !important;
+    }
+    .text-periwinkle-beam {
+      color: #918df6 !important;
+    }
+    .border-periwinkle-beam {
+      border-color: #918df6 !important;
+    }
+    .bg-lavender-mist {
+      background-color: #dad9fc !important;
+    }
+    .bg-mint-whisper {
+      background-color: #def6e4 !important;
+    }
+    .bg-signal-green {
+      background-color: #33c758 !important;
+    }
+    .bg-amber-spark {
+      background-color: #ffa600 !important;
+    }
+    .bg-cobalt-pulse {
+      background-color: #2c78fc !important;
+    }
+    .bg-magenta-pop {
+      background-color: #d6409f !important;
+    }
+    .bg-ember {
+      background-color: #ff3e00 !important;
+    }
+    .bg-fog {
+      background-color: #bbbcc3 !important;
+    }
+    .text-ash {
+      color: #999999 !important;
+    }
+    .hover\:bg-iris-dusk:hover {
+      background-color: #9580ff !important;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-white text-midnight-ink">
+
+  <!-- Header (Restored layout, styled with Visitors tokens) -->
+  <header class="sticky top-0 z-40 w-full border-b border-bone bg-white/80 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-periwinkle-beam text-white shadow-subtle-2">
+          <i data-lucide="check-square" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-midnight-ink font-outfit text-heading leading-none">Task Roulette</h1>
+          <p class="text-caption font-semibold text-graphite-veil mt-1">과제 마감 매니저</p>
+        </div>
+      </div>
+      
+      <!-- Stats Summary & Archive Button -->
+      <div class="flex items-center gap-4 text-caption font-semibold text-graphite-veil sm:gap-6">
+        <button id="btn-completed-archive" class="inline-flex items-center gap-1.5 rounded-full border border-bone bg-white px-3 py-1.5 text-caption font-bold text-graphite-veil hover:border-periwinkle-beam hover:text-periwinkle-beam hover:bg-lavender-mist/10 transition active:scale-[0.98] cursor-pointer" title="완료 과제 목록 보기">
+          <i data-lucide="archive" class="h-3.5 w-3.5"></i>
+          <span>완료 과제</span>
+        </button>
+        <div class="flex items-center gap-1.5 rounded-full bg-lavender-mist/30 px-3 py-1 text-periwinkle-beam">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-periwinkle-beam opacity-75"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-periwinkle-beam"></span>
+          </span>
+          <span>진행 중 <strong id="global-pending-count" class="font-bold text-midnight-ink">0</strong>개</span>
+        </div>
+        <div class="hidden items-center gap-1.5 rounded-full bg-mint-whisper px-3 py-1 text-signal-green sm:flex">
+          <i data-lucide="award" class="h-3.5 w-3.5 text-signal-green"></i>
+          <span>완료 <strong id="global-completed-count" class="font-bold text-midnight-ink">0</strong>개</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Navigation Tabs (Restored original 가로 탭 바 구조, styled with Visitors active/inactive styles) -->
+  <nav class="border-b border-bone bg-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex space-x-8" aria-label="Tabs">
+        <button id="tab-btn-register" class="tab-btn active inline-flex items-center border-b-2 border-periwinkle-beam px-1 py-4 text-body font-semibold text-periwinkle-beam transition-all hover:text-iris-dusk gap-2 cursor-pointer" data-target="register-tab">
+          <i data-lucide="plus-circle" class="h-4.5 w-4.5"></i>
+          과제 등록
+        </button>
+        <button id="tab-btn-dashboard" class="tab-btn inline-flex items-center border-b-2 border-transparent px-1 py-4 text-body font-semibold text-ash transition-all hover:border-fog hover:text-midnight-ink gap-2 cursor-pointer" data-target="dashboard-tab">
+          <i data-lucide="layout-grid" class="h-4.5 w-4.5"></i>
+          과제 정리 (대시보드)
+        </button>
+        <button id="tab-btn-roulette" class="tab-btn inline-flex items-center border-b-2 border-transparent px-1 py-4 text-body font-semibold text-ash transition-all hover:border-fog hover:text-midnight-ink gap-2 cursor-pointer" data-target="roulette-tab">
+          <i data-lucide="disc" class="h-4.5 w-4.5"></i>
+          룰렛 뽑기
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Layout -->
+  <main class="flex-1 overflow-y-auto py-8 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- 1) 과제 등록 탭 -->
+    <section id="register-tab" class="tab-content active">
+      <div class="mx-auto max-w-2xl">
+        <!-- Paper Canvas Card with hairline border -->
+        <div class="rounded-2xl border border-bone bg-white p-6 shadow-subtle-3 sm:p-8">
+          <div class="mb-6">
+            <h2 class="text-heading font-bold text-midnight-ink">새로운 과제 등록</h2>
+            <p class="text-body text-graphite-veil mt-1">학업 스케줄 관리를 위해 새로운 학과 과제를 작성해 주세요.</p>
+          </div>
+          
+          <form id="task-form" class="space-y-6">
+            <!-- 과목명 & 과제명 -->
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div>
+                <label for="task-subject" class="block text-body font-semibold text-midnight-ink">과목명 <span class="text-magenta-pop">*</span></label>
+                <input type="text" id="task-subject" required placeholder="예: 컴퓨터 알고리즘" 
+                  class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2.5 text-body outline-none transition focus:border-periwinkle-beam focus:ring-1 focus:ring-periwinkle-beam">
+              </div>
+              <div>
+                <label for="task-title" class="block text-body font-semibold text-midnight-ink">과제명 <span class="text-magenta-pop">*</span></label>
+                <input type="text" id="task-title" required placeholder="예: DP 실습 보고서 제출" 
+                  class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2.5 text-body outline-none transition focus:border-periwinkle-beam focus:ring-1 focus:ring-periwinkle-beam">
+              </div>
+            </div>
+
+            <!-- 마감일 & 유형 -->
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div>
+                <label for="task-deadline" class="block text-body font-semibold text-midnight-ink">마감일시 <span class="text-magenta-pop">*</span></label>
+                <input type="datetime-local" id="task-deadline" required 
+                  class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2 text-body outline-none transition focus:border-periwinkle-beam focus:ring-1 focus:ring-periwinkle-beam">
+                <span id="deadline-dday-preview" class="mt-1 block text-caption font-semibold text-cobalt-pulse">기한 일시를 입력하세요.</span>
+              </div>
+              <div>
+                <label for="task-type" class="block text-body font-semibold text-midnight-ink">과제 유형 <span class="text-magenta-pop">*</span></label>
+                <select id="task-type" required
+                  class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2.5 text-body outline-none transition focus:border-periwinkle-beam focus:ring-1 focus:ring-periwinkle-beam">
+                  <option value="" disabled selected>유형을 선택하세요</option>
+                  <option value="report">📝 리포트 / 보고서</option>
+                  <option value="presentation">🗣️ 발표 / 팀플</option>
+                  <option value="exam">✏️ 시험 / 퀴즈</option>
+                  <option value="exercise">💻 문제풀이 / 코딩</option>
+                  <option value="other">☕ 기타</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 중요도 & 예상 소요 시간 -->
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div>
+                <label class="block text-body font-semibold text-midnight-ink">중요도 <span class="text-magenta-pop">*</span></label>
+                <div class="mt-2 flex gap-3">
+                  <label class="flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-fog bg-white py-2 text-body font-medium text-graphite-veil transition hover:bg-bone/35 has-[:checked]:border-periwinkle-beam has-[:checked]:bg-lavender-mist/20 has-[:checked]:text-midnight-ink">
+                    <input type="radio" name="task-priority" value="high" required class="sr-only">
+                    상 (🔴)
+                  </label>
+                  <label class="flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-fog bg-white py-2 text-body font-medium text-graphite-veil transition hover:bg-bone/35 has-[:checked]:border-periwinkle-beam has-[:checked]:bg-lavender-mist/20 has-[:checked]:text-midnight-ink">
+                    <input type="radio" name="task-priority" value="medium" class="sr-only">
+                    중 (🟡)
+                  </label>
+                  <label class="flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-fog bg-white py-2 text-body font-medium text-graphite-veil transition hover:bg-bone/35 has-[:checked]:border-periwinkle-beam has-[:checked]:bg-lavender-mist/20 has-[:checked]:text-midnight-ink">
+                    <input type="radio" name="task-priority" value="low" class="sr-only">
+                    하 (🟢)
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label for="task-time" class="block text-body font-semibold text-midnight-ink">예상 소요시간 <span class="text-magenta-pop">*</span></label>
+                <div class="relative mt-1.5 rounded-lg shadow-sm">
+                  <input type="number" id="task-time" min="0.1" step="0.1" required placeholder="예: 3" 
+                    class="w-full rounded-lg border border-fog bg-white pl-4 pr-12 py-2.5 text-body outline-none transition focus:border-periwinkle-beam focus:ring-1 focus:ring-periwinkle-beam">
+                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4">
+                    <span class="text-body font-semibold text-ash">시간</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 메모 -->
+            <div>
+              <label for="task-memo" class="block text-body font-semibold text-midnight-ink">메모 <span class="text-ash text-caption font-normal">(선택)</span></label>
+              <textarea id="task-memo" rows="3" placeholder="자유롭게 기입해주세요..." 
+                class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2.5 text-body outline-none transition focus:border-periwinkle-beam focus:ring-1 focus:ring-periwinkle-beam resize-none"></textarea>
+            </div>
+
+            <!-- Submit Button (Primary CTA Button style) -->
+            <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-periwinkle-beam py-3 text-body font-semibold text-white shadow-subtle-2 transition hover:bg-iris-dusk active:scale-[0.98] cursor-pointer">
+              <i data-lucide="plus" class="h-4.5 w-4.5"></i>
+              <span>등록</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2) 과제 정리 대시보드 탭 -->
+    <section id="dashboard-tab" class="tab-content">
+      <!-- Filter and Sort Controller (Flat styling, hairline borders) -->
+      <div class="mb-8 rounded-xl border border-bone bg-white p-4 shadow-subtle">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          
+          <!-- Filters Group -->
+          <div class="grid grid-cols-2 gap-3 sm:flex sm:items-center sm:gap-4 flex-1">
+            <!-- Subject filter -->
+            <div class="flex-1 min-w-[125px]">
+              <label for="filter-subject" class="block text-caption font-semibold text-ash mb-1">과목 필터</label>
+              <select id="filter-subject" class="w-full rounded-lg border border-fog bg-white px-3 py-2 text-caption outline-none focus:border-periwinkle-beam">
+                <option value="all">모든 과목</option>
+              </select>
+            </div>
+            <!-- Type filter -->
+            <div class="flex-1 min-w-[125px]">
+              <label for="filter-type" class="block text-caption font-semibold text-ash mb-1">유형 필터</label>
+              <select id="filter-type" class="w-full rounded-lg border border-fog bg-white px-3 py-2 text-caption outline-none focus:border-periwinkle-beam">
+                <option value="all">모든 유형</option>
+                <option value="report">📝 리포트</option>
+                <option value="presentation">🗣️ 발표/팀플</option>
+                <option value="exam">✏️ 시험/퀴즈</option>
+                <option value="exercise">💻 문제풀이</option>
+                <option value="other">☕ 기타</option>
+              </select>
+            </div>
+            <!-- Status filter -->
+            <div class="flex-1 min-w-[125px]">
+              <label for="filter-status" class="block text-caption font-semibold text-ash mb-1">상태 필터</label>
+              <select id="filter-status" class="w-full rounded-lg border border-fog bg-white px-3 py-2 text-caption outline-none focus:border-periwinkle-beam">
+                <option value="pending">진행 중</option>
+                <option value="completed">해결 완료</option>
+                <option value="all">전체 과제</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Sort Criteria -->
+          <div class="w-full lg:w-auto">
+            <label for="sort-criteria" class="block text-caption font-semibold text-ash mb-1">정렬 기준</label>
+            <select id="sort-criteria" class="w-full rounded-lg border border-fog bg-white px-3 py-2 text-caption outline-none focus:border-periwinkle-beam lg:min-w-[160px]">
+              <option value="deadline">⏳ 마감 임박순</option>
+              <option value="priority">🔥 중요도순</option>
+              <option value="time">⏱️ 분량(시간)순</option>
+              <option value="newest">📅 최신 등록순</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state card -->
+      <div id="dashboard-empty" class="hidden flex-col items-center justify-center rounded-2xl border border-dashed border-fog py-16 text-center bg-white">
+        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-bone text-graphite-veil">
+          <i data-lucide="clipboard-list" class="h-5 w-5"></i>
+        </div>
+        <h3 class="text-subheading font-bold text-midnight-ink">등록된 과제가 없습니다</h3>
+        <p class="mt-1 text-body text-ash">여유롭게 과제를 채워보세요.</p>
+      </div>
+
+      <!-- Card Grid Container -->
+      <div id="task-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Populated via Javascript dynamically -->
+      </div>
+    </section>
+
+    <!-- 3) 룰렛 뽑기 탭 -->
+    <section id="roulette-tab" class="tab-content">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        
+        <!-- Left Panel: Configurations -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- Group Selection Setting -->
+          <div class="rounded-2xl border border-bone bg-white p-6 shadow-subtle">
+            <h2 class="text-body-lg font-bold text-midnight-ink mb-4 flex items-center gap-2">
+              <i data-lucide="settings" class="h-4.5 w-4.5 text-periwinkle-beam"></i>
+              1. 룰렛 조건 설정
+            </h2>
+
+            <div class="space-y-4">
+              <div>
+                <label for="roulette-group-by" class="block text-caption font-semibold text-ash mb-1.5">그룹 기준 선택</label>
+                <select id="roulette-group-by" class="w-full rounded-lg border border-fog bg-white px-4 py-2.5 text-body outline-none focus:border-periwinkle-beam">
+                  <option value="subject">📚 과목별</option>
+                  <option value="type">🏷️ 유형별</option>
+                  <option value="duration">⏱️ 분량대별</option>
+                  <option value="priority">🔥 중요도별</option>
+                </select>
+              </div>
+
+              <!-- Weighted Toggle (Bone background, pill outline) -->
+              <div class="flex items-center justify-between rounded-xl bg-bone/35 p-3.5 border border-bone">
+                <div>
+                  <span class="block text-body font-semibold text-midnight-ink">가중치 당첨 모드</span>
+                  <span class="block text-caption text-ash mt-0.5">마감 임박 및 높은 중요도 당첨률 가중</span>
+                </div>
+                <label class="relative inline-flex cursor-pointer items-center">
+                  <input type="checkbox" id="roulette-weight-toggle" class="peer sr-only">
+                  <div class="peer h-6.5 w-12 rounded-full bg-fog after:absolute after:top-[2px] after:left-[2px] after:h-5.5 after:w-5.5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-periwinkle-beam peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none"></div>
+                </label>
+              </div>
+
+              <!-- Spin All Button -->
+              <button type="button" id="btn-roulette-all" class="flex w-full items-center justify-center gap-2 rounded-lg bg-periwinkle-beam/10 border border-periwinkle-beam/30 py-2.5 text-body font-semibold text-periwinkle-beam hover:bg-lavender-mist/20 hover:text-iris-dusk transition active:scale-[0.98] cursor-pointer">
+                <i data-lucide="shuffle" class="h-4.5 w-4.5"></i>
+                전체 과제 돌리기
+              </button>
+            </div>
+          </div>
+
+          <!-- Group Target List -->
+          <div class="rounded-2xl border border-bone bg-white p-6 shadow-subtle">
+            <h2 class="text-body-lg font-bold text-midnight-ink mb-1.5 flex items-center gap-2">
+              <i data-lucide="layers" class="h-4.5 w-4.5 text-periwinkle-beam"></i>
+              2. 대상 그룹 선택
+            </h2>
+            <p class="text-caption text-ash mb-4">원판에 담을 대상 그룹을 선택하세요.</p>
+
+            <div id="roulette-group-list" class="space-y-2 max-h-[280px] overflow-y-auto pr-1">
+              <!-- Groups loaded dynamically -->
+            </div>
+
+            <!-- Group Task Details (Hidden until selected) -->
+            <div id="selected-group-detail" class="mt-6 border-t border-bone pt-4 hidden">
+              <h3 class="text-caption font-bold text-ash uppercase tracking-wider mb-3">룰렛 구성 과제 (<span id="roulette-task-count">0</span>)</h3>
+              <div id="roulette-task-list" class="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                <!-- Tasks listed dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Roulette wheel with Dawn atmospheric wash -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center min-h-[500px]">
+          <div class="rounded-2xl dawn-wash p-8 shadow-subtle w-full flex flex-col items-center justify-center relative overflow-hidden bg-white">
+            
+            <!-- Wheel box -->
+            <div class="relative w-[320px] h-[320px] md:w-[360px] md:h-[360px] flex items-center justify-center mb-6">
+              <!-- Pin Arrow -->
+              <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+                <div class="w-6 h-6 bg-magenta-pop rounded-full flex items-center justify-center shadow-subtle border border-white">
+                  <i data-lucide="chevron-down" class="h-4 w-4 text-white"></i>
+                </div>
+                <div class="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[10px] border-t-magenta-pop -mt-1"></div>
+              </div>
+
+              <!-- Canvas Wheel -->
+              <canvas id="roulette-canvas" width="360" height="360" class="w-full h-full rounded-full transition-transform duration-75"></canvas>
+
+              <!-- Center Hub -->
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white shadow-subtle border border-bone flex items-center justify-center z-10">
+                <div class="w-4 h-4 rounded-full bg-midnight-ink"></div>
+              </div>
+            </div>
+
+            <!-- Start button -->
+            <div class="w-full max-w-sm">
+              <button id="roulette-spin-btn" disabled class="flex w-full items-center justify-center gap-2 rounded-lg bg-fog py-3.5 text-body font-semibold text-ash cursor-not-allowed transition-all">
+                <i data-lucide="play" class="h-4.5 w-4.5"></i>
+                <span>그룹을 먼저 선택하세요</span>
+              </button>
+            </div>
+
+            <!-- Hint text -->
+            <div id="roulette-guide-hint" class="mt-4 text-center">
+              <p class="text-caption text-ash">무작위 혹은 가중치 확률로 오늘의 과제를 추천합니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Edit Task Modal -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex min-h-screen items-end justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Backdrop -->
+      <div class="fixed inset-0 bg-midnight-ink/40 backdrop-blur-sm transition-opacity" aria-hidden="true" id="edit-modal-overlay"></div>
+
+      <!-- Spacing -->
+      <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true">&#8203;</span>
+
+      <!-- Modal panel (16px radius, bone border) -->
+      <div class="relative z-10 inline-block w-full transform overflow-hidden rounded-2xl bg-white px-4 pt-5 pb-4 text-left align-bottom border border-bone shadow-subtle-3 transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6 sm:align-middle">
+        <div class="flex items-center justify-between pb-4 border-b border-bone">
+          <h3 class="text-subheading font-bold text-midnight-ink flex items-center gap-2">
+            <i data-lucide="edit" class="h-4.5 w-4.5 text-periwinkle-beam"></i>
+            과제 정보 수정
+          </h3>
+          <button id="edit-modal-close" class="rounded-lg p-1 text-ash hover:bg-bone hover:text-midnight-ink transition cursor-pointer">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <form id="edit-task-form" class="mt-4 space-y-4">
+          <input type="hidden" id="edit-task-id">
+          
+          <div>
+            <label for="edit-task-subject" class="block text-body font-semibold text-midnight-ink">과목명 <span class="text-magenta-pop">*</span></label>
+            <input type="text" id="edit-task-subject" required 
+              class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2.5 text-body outline-none focus:border-periwinkle-beam">
+          </div>
+
+          <div>
+            <label for="edit-task-title" class="block text-body font-semibold text-midnight-ink">과제명 <span class="text-magenta-pop">*</span></label>
+            <input type="text" id="edit-task-title" required 
+              class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2.5 text-body outline-none focus:border-periwinkle-beam">
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="edit-task-deadline" class="block text-body font-semibold text-midnight-ink">마감일시 <span class="text-magenta-pop">*</span></label>
+              <input type="datetime-local" id="edit-task-deadline" required 
+                class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2 text-body outline-none focus:border-periwinkle-beam">
+            </div>
+            <div>
+              <label for="edit-task-type" class="block text-body font-semibold text-midnight-ink">유형 <span class="text-magenta-pop">*</span></label>
+              <select id="edit-task-type" required
+                class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2 text-body outline-none focus:border-periwinkle-beam">
+                <option value="report">📝 리포트 / 보고서</option>
+                <option value="presentation">🗣️ 발표 / 팀플</option>
+                <option value="exam">✏️ 시험 / 퀴즈</option>
+                <option value="exercise">💻 문제풀이 / 코딩</option>
+                <option value="other">☕ 기타</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-body font-semibold text-midnight-ink">중요도 <span class="text-magenta-pop">*</span></label>
+              <div class="mt-1.5 flex gap-2">
+                <label class="flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-fog bg-white py-2 text-caption font-semibold text-graphite-veil transition has-[:checked]:border-periwinkle-beam has-[:checked]:bg-lavender-mist/20 has-[:checked]:text-midnight-ink">
+                  <input type="radio" name="edit-task-priority" value="high" required class="sr-only">
+                  🔴 상
+                </label>
+                <label class="flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-fog bg-white py-2 text-caption font-semibold text-graphite-veil transition has-[:checked]:border-periwinkle-beam has-[:checked]:bg-lavender-mist/20 has-[:checked]:text-midnight-ink">
+                  <input type="radio" name="edit-task-priority" value="medium" class="sr-only">
+                  🟡 중
+                </label>
+                <label class="flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-fog bg-white py-2 text-caption font-semibold text-graphite-veil transition has-[:checked]:border-periwinkle-beam has-[:checked]:bg-lavender-mist/20 has-[:checked]:text-midnight-ink">
+                  <input type="radio" name="edit-task-priority" value="low" class="sr-only">
+                  🟢 하
+                </label>
+              </div>
+            </div>
+            <div>
+              <label for="edit-task-time" class="block text-body font-semibold text-midnight-ink">예상 소요시간 <span class="text-magenta-pop">*</span></label>
+              <div class="relative mt-1.5 rounded-lg shadow-sm">
+                <input type="number" id="edit-task-time" min="0.1" step="0.1" required 
+                  class="w-full rounded-lg border border-fog bg-white pl-4 pr-10 py-2 text-body outline-none focus:border-periwinkle-beam">
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                  <span class="text-caption font-semibold text-ash">시간</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="edit-task-memo" class="block text-body font-semibold text-midnight-ink">메모</label>
+            <textarea id="edit-task-memo" rows="2" 
+              class="mt-1.5 w-full rounded-lg border border-fog bg-white px-4 py-2.5 text-body outline-none focus:border-periwinkle-beam resize-none"></textarea>
+          </div>
+
+          <div class="mt-5 flex gap-3 pt-4 border-t border-bone">
+            <button type="button" id="edit-modal-cancel" class="flex-1 rounded-lg border border-fog py-3 text-body font-semibold text-graphite-veil hover:bg-bone/35 transition active:scale-[0.98] cursor-pointer">
+              취소
+            </button>
+            <button type="submit" class="flex-1 rounded-lg bg-periwinkle-beam py-3 text-body font-semibold text-white shadow-subtle-2 hover:bg-iris-dusk transition active:scale-[0.98] cursor-pointer">
+              수정 완료
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Roulette Result Modal -->
+  <div id="result-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex min-h-screen items-center justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Backdrop -->
+      <div class="fixed inset-0 bg-midnight-ink/60 backdrop-blur-sm transition-opacity" aria-hidden="true" id="result-modal-overlay"></div>
+
+      <!-- Spacing -->
+      <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true">&#8203;</span>
+
+      <!-- Winners Panel (24px radius, double shadow, paper background) -->
+      <div class="relative z-10 inline-block w-full transform overflow-hidden rounded-3xl bg-white px-6 py-8 text-center border border-bone align-middle shadow-subtle-3 transition-all sm:my-8 sm:w-full sm:max-w-md sm:p-8">
+        
+        <!-- Decoration -->
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-lavender-mist/30 text-periwinkle-beam animate-bounce">
+          <i data-lucide="sparkles" class="h-7 w-7"></i>
+        </div>
+
+        <h3 class="text-caption font-bold uppercase tracking-wider text-periwinkle-beam mb-1">Roulette Recommendation</h3>
+        <h2 class="text-heading-lg font-black text-midnight-ink mb-6 font-outfit">🎉 오늘은 이거!</h2>
+
+        <!-- Winner details card (16px radius, soft green highlight tint) -->
+        <div id="winner-card" class="rounded-2xl border border-bone bg-mint-whisper p-5 text-left mb-6 relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 opacity-5 text-midnight-ink">
+            <i data-lucide="check-square" class="h-28 w-28"></i>
+          </div>
+          
+          <span id="winner-subject" class="inline-block rounded-full bg-periwinkle-beam px-2.5 py-1 text-caption font-bold text-white mb-2">과목명</span>
+          <h4 id="winner-title" class="text-subheading font-bold text-midnight-ink mb-3 leading-snug">과제 상세 내용</h4>
+
+          <div class="grid grid-cols-2 gap-3 text-caption border-t border-bone pt-3">
+            <div>
+              <span class="block font-semibold text-graphite-veil">마감일</span>
+              <span id="winner-deadline" class="font-bold text-midnight-ink">마감기한</span>
+            </div>
+            <div>
+              <span class="block font-semibold text-graphite-veil">D-Day</span>
+              <span id="winner-dday" class="font-bold text-magenta-pop">D-0</span>
+            </div>
+            <div>
+              <span class="block font-semibold text-graphite-veil">중요도</span>
+              <span id="winner-priority" class="font-bold text-midnight-ink">🔴 상</span>
+            </div>
+            <div>
+              <span class="block font-semibold text-graphite-veil">예상 시간</span>
+              <span id="winner-time" class="font-bold text-midnight-ink">시간</span>
+            </div>
+          </div>
+
+          <div id="winner-memo-container" class="mt-3 border-t border-bone pt-2.5 hidden">
+            <span class="block text-caption font-semibold text-graphite-veil">메모</span>
+            <p id="winner-memo" class="text-caption text-graphite-veil whitespace-pre-wrap mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- Action CTA options (Compact layout, 8px radius buttons) -->
+        <div class="flex flex-col gap-3">
+          <button id="winner-complete-btn" class="flex w-full items-center justify-center gap-2 rounded-lg bg-signal-green py-3.5 text-body font-bold text-white shadow-subtle-2 hover:opacity-90 transition active:scale-[0.98] cursor-pointer">
+            <i data-lucide="check" class="h-4.5 w-4.5"></i>
+            이 과제 해결 완료!
+          </button>
+          <div class="flex gap-3">
+            <button id="winner-spin-again-btn" class="flex-1 rounded-lg border border-fog py-3 text-body font-semibold text-graphite-veil hover:bg-bone/35 transition cursor-pointer">
+              다시 돌리기
+            </button>
+            <button id="result-modal-close-btn" class="flex-1 rounded-lg bg-midnight-ink py-3 text-body font-semibold text-white hover:bg-midnight-ink/90 transition cursor-pointer">
+              닫기
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Completed Tasks Archive Modal -->
+  <div id="completed-archive-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex min-h-screen items-center justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Backdrop -->
+      <div class="fixed inset-0 bg-midnight-ink/50 backdrop-blur-sm transition-opacity" aria-hidden="true" id="archive-modal-overlay"></div>
+
+      <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true">&#8203;</span>
+
+      <!-- Modal Panel -->
+      <div class="relative z-10 inline-block w-full transform overflow-hidden rounded-3xl bg-white px-6 py-8 text-left border border-bone align-middle shadow-subtle-3 transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-8">
+        <div class="flex items-center justify-between pb-4 border-b border-bone mb-4">
+          <h3 class="text-subheading font-bold text-midnight-ink flex items-center gap-2">
+            <i data-lucide="archive" class="h-4.5 w-4.5 text-periwinkle-beam"></i>
+            제출 완료된 과제 아카이브
+          </h3>
+          <button id="archive-modal-close" class="rounded-lg p-1 text-ash hover:bg-bone hover:text-midnight-ink transition cursor-pointer">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <p class="text-caption text-ash mb-4">해결 완료 처리된 과제 목록입니다. 우측의 되돌리기 버튼을 누르면 다시 진행 중인 과제로 복원되며, 삭제 전까지 이곳에 보관됩니다.</p>
+
+        <!-- List container -->
+        <div id="archive-empty" class="hidden flex-col items-center justify-center py-12 text-center border border-dashed border-fog rounded-2xl bg-white">
+          <i data-lucide="inbox" class="h-8 w-8 text-ash mb-2"></i>
+          <p class="text-body font-bold text-midnight-ink">완료된 과제가 없습니다.</p>
+        </div>
+
+        <div id="archive-task-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+          <!-- Populated via Javascript -->
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-bone flex justify-end">
+          <button id="archive-modal-close-btn" class="rounded-lg bg-midnight-ink px-6 py-2.5 text-body font-semibold text-white hover:bg-midnight-ink/90 transition cursor-pointer">
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
